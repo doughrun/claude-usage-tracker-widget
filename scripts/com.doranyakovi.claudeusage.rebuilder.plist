@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.doranyakovi.claudeusage.rebuilder</string>
+
+  <!-- __HOME__ and __PROJECT_DIR__ are substituted by scripts/install-launchd.sh
+       at install time. Do not hardcode absolute paths here. -->
+
+  <!-- Single-arg form: launchd passes the path as one argv entry, so spaces in
+       the path don't need shell quoting. The script runs via its own shebang. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>__HOME__/Library/Application Support/ClaudeUsageHelper/scripts/rebuild-and-install.sh</string>
+  </array>
+
+  <!-- Run every 6 days (provisioning profile is good for 7). -->
+  <key>StartInterval</key>
+  <integer>518400</integer>
+
+  <!-- Also run shortly after login if the agent missed its window while the
+       Mac was off. RunAtLoad combined with StartInterval gives "boot or 6d,
+       whichever comes first" behavior. The script is idempotent and quick to
+       skip work if a build is already current, so this is safe. -->
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/claudeusage-rebuilder.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/claudeusage-rebuilder.log</string>
+
+  <!-- xcodebuild is happier with a normal user PATH and access to Xcode.
+       PROJECT_DIR tells the deployed rebuild script where the cloned repo lives. -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>PROJECT_DIR</key>
+    <string>__PROJECT_DIR__</string>
+  </dict>
+
+  <!-- Fail-soft: if the script exits non-zero (build break, expired Apple ID
+       login), don't relaunch in a tight loop. The next StartInterval will retry. -->
+  <key>ThrottleInterval</key>
+  <integer>3600</integer>
+</dict>
+</plist>

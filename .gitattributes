@@ -1,0 +1,17 @@
+# Normalize line endings: LF in the repo for every text file, so a clone on a
+# Windows/Linux box can't silently CRLF-rewrite scripts, shebangs, or plists.
+* text=auto eol=lf
+
+# Shell scripts must stay LF regardless of platform autocrlf settings.
+*.sh   text eol=lf
+*.swift text eol=lf
+
+# Binary asset types (none committed yet, but lock them down for the future).
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.pdf  binary
+*.icns binary
+*.ttf  binary
+*.otf  binary
